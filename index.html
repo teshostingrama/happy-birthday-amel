@@ -12,9 +12,6 @@
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Tone.js untuk efek suara retro chiptune opsional saat interaksi -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <style>
         :root {
@@ -315,7 +312,7 @@
                     isi tanggal ulang tahun
                 </h1>
                 <p class="font-pixel-body text-xl text-[#6A4C93] mb-5">
-                    Pilih tanggal & bulan untuk membuka kejutan ✨
+                    
                 </p>
 
                 <!-- Form Pilihan Tanggal & Bulan -->
@@ -606,7 +603,10 @@
                 <!-- PESAN HARAPAN (Muncul setelah lilin ditiup) -->
                 <div id="wish-box" class="hidden mt-4 w-full bg-[#FFF0F6] border-4 border-[#2B193D] p-4 shadow-[4px_4px_0px_#2B193D]">
                     <p class="font-pixel-body text-xl sm:text-2xl text-[#2B193D] leading-snug">
-                        Happy birthday! May good things come your way today and always. I hope you get everything you’ve been wishing for. 😜💖
+                        Happy birthday! May good things come your way today and always. I hope you get everything you’ve been wishing for. 💖
+                    </p>
+                    <p class="font-pixel-body text-lg sm:text-xl text-[#D9487B] mt-2 font-bold">
+                        — rama yang paling lucu, pinter, gemes.
                     </p>
                 </div>
 
@@ -616,70 +616,7 @@
 
     <script>
         // ==========================================
-        // 1. AUDIO RETRO 8-BIT SEDERHANA (TONE.JS)
-        // ==========================================
-        let synth = null;
-        function initAudio() {
-            if (!synth && typeof Tone !== 'undefined') {
-                synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: "square" },
-                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 }
-                }).toDestination();
-                synth.volume.value = -12;
-            }
-        }
-
-        function playErrorSound() {
-            try {
-                initAudio();
-                if (Tone.context.state !== 'running') Tone.start();
-                const now = Tone.now();
-                synth.triggerAttackRelease("G2", "16n", now);
-                synth.triggerAttackRelease("F2", "8n", now + 0.1);
-            } catch (e) {}
-        }
-
-        function playUnlockMelody() {
-            try {
-                initAudio();
-                if (Tone.context.state !== 'running') Tone.start();
-                const now = Tone.now();
-                // Melodi singkat Happy Birthday 8-bit
-                const notes = [
-                    { note: "C4", time: 0, dur: "8n" },
-                    { note: "C4", time: 0.2, dur: "8n" },
-                    { note: "D4", time: 0.4, dur: "4n" },
-                    { note: "C4", time: 0.75, dur: "4n" },
-                    { note: "F4", time: 1.1, dur: "4n" },
-                    { note: "E4", time: 1.5, dur: "2n" }
-                ];
-                notes.forEach(n => synth.triggerAttackRelease(n.note, n.dur, now + n.time));
-            } catch (e) {}
-        }
-
-        function playBlowSound() {
-            try {
-                initAudio();
-                if (Tone.context.state !== 'running') Tone.start();
-                const now = Tone.now();
-                // Efek suara tiupan + chime kemenangan
-                const noise = new Tone.NoiseSynth({
-                    noise: { type: 'white' },
-                    envelope: { attack: 0.05, decay: 0.3, sustain: 0, release: 0.1 }
-                }).toDestination();
-                noise.volume.value = -10;
-                noise.triggerAttackRelease("8n", now);
-
-                // Nada ceria setelah tiup lilin
-                const notes = ["C5", "E5", "G5", "C6"];
-                notes.forEach((note, idx) => {
-                    synth.triggerAttackRelease(note, "16n", now + 0.35 + (idx * 0.09));
-                });
-            } catch (e) {}
-        }
-
-        // ==========================================
-        // 2. LOGIKA HALAMAN 1: PILIHAN TANGGAL & BULAN
+        // 1. LOGIKA HALAMAN 1: PILIHAN TANGGAL & BULAN
         // ==========================================
         const daySelect = document.getElementById('day-select');
         const monthSelect = document.getElementById('month-select');
@@ -705,11 +642,9 @@
             // Jawaban benar: 13 Desember (day = "13", month = "12")
             if (selectedDay === '13' && selectedMonth === '12') {
                 errorText.classList.add('hidden');
-                playUnlockMelody();
                 transitionToSurprise();
             } else {
                 // Jawaban Salah: Getar & Muncul Pesan Error
-                playErrorSound();
                 errorText.classList.remove('hidden');
                 
                 // Reset animasi getar agar bisa dipicu berulang kali
@@ -808,8 +743,6 @@
         blowBtn.addEventListener('click', () => {
             if (candlesBlown) return;
             candlesBlown = true;
-
-            playBlowSound();
 
             // Padamkan semua api lilin
             document.querySelectorAll('.candle-flame').forEach(flame => {
